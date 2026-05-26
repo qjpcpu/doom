@@ -142,7 +142,7 @@
     (setq end-line (line-number-at-pos))
     (let* ((range-start (min start-line end-line))
            (range-end (max start-line end-line))
-           (path (file-relative-name (buffer-file-name) (doom-project-root)))
+           (path (file-truename (buffer-file-name)))
            (output (format "%s:L%d-L%d" path range-start range-end)))
       (kill-new output)
       (message "Copied: %s" output))))
@@ -229,7 +229,7 @@
   (interactive)
   (let* ((filename (buffer-file-name))
          (path (if filename
-                   (file-relative-name filename (doom-project-root))
+                   (file-truename filename)
                  (buffer-name)))
          (line (line-number-at-pos))
          (word (thing-at-point 'word t))
