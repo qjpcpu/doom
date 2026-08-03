@@ -77,8 +77,7 @@
 
 
 
-(map! :after go-mode
-      :leader
+(map! :leader
       :desc "go to line"
       "y" #'goto-line)
 (map! :leader
@@ -114,10 +113,12 @@
       "C-p" nil)
 (map! :after go-mode
       :map go-mode-map
-      "C-c C-j" #'lsp-find-definition)
-(map! :after evil-states
-      :map evil-normal-state-map
-      "g d" #'godef-jump)
+      "C-c C-j" #'lsp-find-definition
+      :n "g d" #'godef-jump)
+(map! :after rustic
+      :map rustic-mode-map
+      "C-c C-j" #'lsp-find-definition
+      :n "g d" #'lsp-find-definition)
 (map! "<s-escape>" #'other-frame)
 
 ;; batch copy
@@ -211,6 +212,36 @@
     (message "current file package %s" pkg)
     (kill-new (string-join (list "\"" pkg "\"")) 't)
     ))
+
+(defun my/projectile-get-rust-module-path ()
+  "Copy the current crate-relative Rust module path."
+  (interactive)
+  (unless (buffer-file-name)
+    (error "Couldn't find filename in current buffer"))
+  (let* ((file (file-truename (buffer-file-name)))
+         (crate-root (locate-dominating-file (file-name-directory file) "Cargo.toml"))
+         (src-directory (and crate-root (expand-file-name "src/" crate-root))))
+    (unless crate-root
+      (error "Couldn't find Cargo.toml for current file"))
+    (unless (file-in-directory-p file src-directory)
+      (error "Current file is not under the crate src directory"))
+    (let* ((relative-file (file-relative-name file src-directory))
+           (components (split-string (file-name-sans-extension relative-file) "/" t))
+           (module-components
+            (if (string= (car (last components)) "mod")
+                (butlast components)
+              components))
+           (module-components
+            (if (and (= (length module-components) 1)
+                     (member (car module-components) '("lib" "main")))
+                nil
+              module-components))
+           (path (if module-components
+                     (concat "crate::" (string-join module-components "::"))
+                   "crate")))
+      (kill-new path)
+      (message "Copied Rust module path: %s" path))))
+
 (with-eval-after-load 'lsp-mode
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]gen\\'")
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]pkg\\'")
