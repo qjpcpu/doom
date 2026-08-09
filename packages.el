@@ -8,6 +8,10 @@
 ;; To install SOME-PACKAGE from MELPA, ELPA or emacsmirror:
 ;; (package! some-package)
 
+;; `ace-pinyin' (enabled by :input chinese) loads this library at runtime.
+;; Explicitly declaring it adds it to Doom's profile load-path.
+(package! pinyinlib)
+
 ;; To install a package directly from a remote git repo, you must specify a
 ;; `:recipe'. You'll find documentation on what `:recipe' accepts here:
 ;; https://github.com/radian-software/straight.el#the-recipe-format
